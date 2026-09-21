@@ -45,7 +45,7 @@ scDRnum <- function(inpConf, inpMeta, inp1, inp2, inpsub1, inpsub2,
 
 
 # Plot gene expression on dimred 
-scDRgene <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2, 
+scDRgene <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2, inpsubmode, 
                      inpH5, inpGene, 
                      inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt){ 
   if(is.null(inpsub1)){inpsub1 = inpConf$UI[1]} 
@@ -77,7 +77,7 @@ scDRgene <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2,
   
   # Actual ggplot 
   ggOut = ggplot(ggData, aes(X, Y, color = val)) 
-  if(bgCells){ 
+  if(bgCells && inpsubmode == "Grey out"){ 
     ggOut = ggOut + 
       geom_point(data = ggData2, color = "snow2", size = inpsiz, shape = 16) 
   } 
@@ -95,7 +95,7 @@ scDRgene <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2,
 } 
 
 # Plot cell information on dimred 
-scDRcell <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2, 
+scDRcell <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2, inpsubmode, 
                      inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt, inplab){ 
   if(is.null(inpsub1)){inpsub1 = inpConf$UI[1]} 
   # Prepare ggData 
@@ -129,7 +129,7 @@ scDRcell <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2,
   
   # Actual ggplot 
   ggOut = ggplot(ggData, aes(X, Y, color = val)) 
-  if(bgCells){ 
+  if(bgCells && inpsubmode == "Grey out"){ 
     ggOut = ggOut + 
       geom_point(data = ggData2, color = "snow2", size = inpsiz, shape = 16) 
   } 
@@ -202,6 +202,7 @@ scDRnum_ui <- function(id, sc1conf, sc1def) {
             selected = sc1def$grp1
           ),
           uiOutput(ns("sc1a1sub1_ui")),
+          radioButtons(ns("sc1a1subMode"), "Unselected cells:", choices = c("Grey out", "Hide"), selected = "Grey out", inline = TRUE),
           actionButton(ns("sc1a1sub1all"), "Select all groups", class = "btn btn-primary"),
           actionButton(ns("sc1a1sub1non"), "Deselect all groups", class = "btn btn-primary")
         )
@@ -481,7 +482,7 @@ scDRnum_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
       scDRcell(
         sc1conf, sc1meta,
         input$sc1a1drX, input$sc1a1drY, input$sc1a1inp1,
-        input$sc1a1sub1, input$sc1a1sub2,
+        input$sc1a1sub1, input$sc1a1sub2, input$sc1a1subMode,
         input$sc1a1siz, input$sc1a1col1, input$sc1a1ord1,
         input$sc1a1fsz, input$sc1a1asp, input$sc1a1txt, input$sc1a1lab1
       )
@@ -506,7 +507,7 @@ scDRnum_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
           plot = scDRcell(
             sc1conf, sc1meta,
             input$sc1a1drX, input$sc1a1drY, input$sc1a1inp1,
-            input$sc1a1sub1, input$sc1a1sub2,
+            input$sc1a1sub1, input$sc1a1sub2, input$sc1a1subMode,
             input$sc1a1siz, input$sc1a1col1, input$sc1a1ord1,
             input$sc1a1fsz, input$sc1a1asp, input$sc1a1txt, input$sc1a1lab1
           )
@@ -527,7 +528,7 @@ scDRnum_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
           plot = scDRcell(
             sc1conf, sc1meta,
             input$sc1a1drX, input$sc1a1drY, input$sc1a1inp1,
-            input$sc1a1sub1, input$sc1a1sub2,
+            input$sc1a1sub1, input$sc1a1sub2, input$sc1a1subMode,
             input$sc1a1siz, input$sc1a1col1, input$sc1a1ord1,
             input$sc1a1fsz, input$sc1a1asp, input$sc1a1txt, input$sc1a1lab1
           )
@@ -541,7 +542,7 @@ scDRnum_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
       scDRgene(
         sc1conf, sc1meta,
         input$sc1a1drX, input$sc1a1drY, input$sc1a1inp2,
-        input$sc1a1sub1, input$sc1a1sub2,
+        input$sc1a1sub1, input$sc1a1sub2, input$sc1a1subMode,
         file.path(dir_inputs,"RNA","sc1gexpr.h5"),
         sc1gene,
         input$sc1a1siz, input$sc1a1col2, input$sc1a1ord2,
@@ -568,7 +569,7 @@ scDRnum_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
           plot = scDRgene(
             sc1conf, sc1meta,
             input$sc1a1drX, input$sc1a1drY, input$sc1a1inp2,
-            input$sc1a1sub1, input$sc1a1sub2,
+            input$sc1a1sub1, input$sc1a1sub2, input$sc1a1subMode,
             file.path(dir_inputs,"RNA","sc1gexpr.h5"),
             sc1gene,
             input$sc1a1siz, input$sc1a1col2, input$sc1a1ord2,
@@ -591,7 +592,7 @@ scDRnum_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
           plot = scDRgene(
             sc1conf, sc1meta,
             input$sc1a1drX, input$sc1a1drY, input$sc1a1inp2,
-            input$sc1a1sub1, input$sc1a1sub2,
+            input$sc1a1sub1, input$sc1a1sub2, input$sc1a1subMode,
             file.path(dir_inputs,"RNA","sc1gexpr.h5"),
             sc1gene,
             input$sc1a1siz, input$sc1a1col2, input$sc1a1ord2,

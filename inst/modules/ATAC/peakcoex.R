@@ -10,7 +10,7 @@ bilinear <- function(x,y,xy,Q11,Q21,Q12,Q22){
   return(oup) 
 } 
 
-scDRpeakcoex <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inp2, inpsub1, inpsub2, inpH5, inpGene, inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt){ 
+scDRpeakcoex <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inp2, inpsub1, inpsub2, inpsubmode, inpH5, inpGene, inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt){ 
   if(is.null(inpsub1)){inpsub1 = inpConf$UI[1]} 
   # Prepare ggData 
   ggData = inpMeta[, c(inpConf[UI == inpdrX]$ID, inpConf[UI == inpdrY]$ID, 
@@ -73,7 +73,7 @@ scDRpeakcoex <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inp2, inpsub1, 
   
   # Actual ggplot 
   ggOut = ggplot(ggData, aes(X, Y)) 
-  if(bgCells){ 
+  if(bgCells && inpsubmode == "Grey out"){ 
     ggOut = ggOut + 
       geom_point(data = ggData2, color = "snow2", size = inpsiz, shape = 16) 
   } 
@@ -186,6 +186,7 @@ peakcoex_ui <- function(id, sc1conf_atac, sc1def_atac){
                       choices = sc1conf_atac[grp == TRUE]$UI, 
                       selected = sc1def_atac$grp1), 
           uiOutput(ns("sc1b2sub1.ui")), 
+          radioButtons(ns("sc1b2subMode"), "Unselected cells:", choices = c("Grey out", "Hide"), selected = "Grey out", inline = TRUE),
           actionButton(ns("sc1b2sub1all"), "Select all groups", class = "btn btn-primary"), 
           actionButton(ns("sc1b2sub1non"), "Deselect all groups", class = "btn btn-primary") 
         ) 
@@ -308,7 +309,7 @@ peakcoex_server <-  function(id, sc1conf_atac, sc1meta_atac, sc1gene_atac, sc1de
      
   output$sc1b2oup1 <- renderPlot({ 
     scDRpeakcoex(sc1conf_atac, sc1meta_atac, input$sc1b2drX, input$sc1b2drY,   
-             input$sc1b2inp1, input$sc1b2inp2, input$sc1b2sub1, input$sc1b2sub2, 
+             input$sc1b2inp1, input$sc1b2inp2, input$sc1b2sub1, input$sc1b2sub2, input$sc1b2subMode, 
              file.path(dir_inputs,"ATAC","sc1gexpr.h5"), sc1gene_atac, 
              input$sc1b2siz, input$sc1b2col1, input$sc1b2ord1, 
              input$sc1b2fsz, input$sc1b2asp, input$sc1b2txt) 
@@ -322,7 +323,7 @@ peakcoex_server <-  function(id, sc1conf_atac, sc1meta_atac, sc1gene_atac, sc1de
     content = function(file) { ggsave( 
       file, device = "pdf", height = input$sc1b2oup1.h, width = input$sc1b2oup1.w, useDingbats = FALSE, 
       plot = scDRpeakcoex(sc1conf_atac, sc1meta_atac, input$sc1b2drX, input$sc1b2drY,  
-                      input$sc1b2inp1, input$sc1b2inp2, input$sc1b2sub1, input$sc1b2sub2, 
+                      input$sc1b2inp1, input$sc1b2inp2, input$sc1b2sub1, input$sc1b2sub2, input$sc1b2subMode, 
                       file.path(dir_inputs,"ATAC","sc1gexpr.h5"), sc1gene_atac, 
                       input$sc1b2siz, input$sc1b2col1, input$sc1b2ord1, 
                       input$sc1b2fsz, input$sc1b2asp, input$sc1b2txt) ) 
@@ -333,7 +334,7 @@ peakcoex_server <-  function(id, sc1conf_atac, sc1meta_atac, sc1gene_atac, sc1de
     content = function(file) { ggsave( 
       file, device = "png", height = input$sc1b2oup1.h, width = input$sc1b2oup1.w, 
       plot = scDRpeakcoex(sc1conf_atac, sc1meta_atac, input$sc1b2drX, input$sc1b2drY,  
-                      input$sc1b2inp1, input$sc1b2inp2, input$sc1b2sub1, input$sc1b2sub2, 
+                      input$sc1b2inp1, input$sc1b2inp2, input$sc1b2sub1, input$sc1b2sub2, input$sc1b2subMode, 
                       file.path(dir_inputs,"ATAC","sc1gexpr.h5"), sc1gene_atac, 
                       input$sc1b2siz, input$sc1b2col1, input$sc1b2ord1, 
                       input$sc1b2fsz, input$sc1b2asp, input$sc1b2txt) ) 

@@ -61,7 +61,7 @@ scGet3DReduction_atac <- function(inpConf, inpMeta, base = NULL) {
 }
 
 scDRcell3D_atac <- function(inpConf, inpMeta, dr3d_base,
-                       inp1, inpsub1, inpsub2,
+                       inp1, inpsub1, inpsub2, inpsubmode,
                        inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt, inplab) {
   
   if (is.null(inpsub1)) inpsub1 <- inpConf$UI[1]
@@ -108,11 +108,11 @@ scDRcell3D_atac <- function(inpConf, inpMeta, dr3d_base,
   
   p <- plotly::plot_ly()
   
-  if (bgCells) {
+  if (bgCells && inpsubmode == "Grey out") {
     p <- p %>% plotly::add_trace(
       data = ggData2, x = ~X, y = ~Y, z = ~Z,
       type = "scatter3d", mode = "markers",
-      marker = list(size = inpsiz, color = "snow2"),
+      marker = list(size = inpsiz, color = "#EEE9E9"),
       text = ~text, hovertemplate = hovertemplate, showlegend = FALSE
     )
   }
@@ -193,6 +193,7 @@ cellinfo3D_cellinfo3D_atac_ui <- function(id, sc1conf_atac, sc1def_atac) {
                       choices = sc1conf_atac[grp == TRUE]$UI,
                       selected = sc1def_atac$grp1),
           uiOutput(ns("sc1a2sub1.ui")),
+          radioButtons(ns("sc1a2subMode"), "Unselected cells:", choices = c("Grey out", "Hide"), selected = "Grey out", inline = TRUE),
           actionButton(ns("sc1a2sub1all"), "Select all groups", class = "btn btn-primary"),
           actionButton(ns("sc1a2sub1non"), "Deselect all groups", class = "btn btn-primary")
         )
@@ -386,6 +387,7 @@ cellinfo3D_cellinfo3D_atac_server <- function(id, sc1conf_atac, sc1meta_atac, sc
       scDRcell3D_atac(sc1conf_atac, sc1meta_atac,
         dr3d_base = input$sc1a2dr3d_base, inp1 = input$sc1a2inp1,
         inpsub1 = input$sc1a2sub1, inpsub2 = input$sc1a2sub2,
+        inpsubmode = input$sc1a2subMode,
         inpsiz = input$sc1a2siz, inpcol = input$sc1a2col1,
         inpord = input$sc1a2ord1, inpfsz = input$sc1a2fsz,
         inpasp = input$sc1a2asp, inptxt = input$sc1a2txt, inplab = input$sc1a2lab1)
@@ -395,6 +397,7 @@ cellinfo3D_cellinfo3D_atac_server <- function(id, sc1conf_atac, sc1meta_atac, sc
       scDRcell3D_atac(sc1conf_atac, sc1meta_atac,
         dr3d_base = input$sc1a2dr3d_base, inp1 = input$sc1a2inp2,
         inpsub1 = input$sc1a2sub1, inpsub2 = input$sc1a2sub2,
+        inpsubmode = input$sc1a2subMode,
         inpsiz = input$sc1a2siz, inpcol = input$sc1a2col2,
         inpord = input$sc1a2ord2, inpfsz = input$sc1a2fsz,
         inpasp = input$sc1a2asp, inptxt = input$sc1a2txt, inplab = input$sc1a2lab2)

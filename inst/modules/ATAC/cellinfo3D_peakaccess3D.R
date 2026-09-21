@@ -81,7 +81,7 @@ scGet3DReduction_atac <- function(inpConf, inpMeta, base = NULL) {
 # Plot cell information on dimred 3D
 scDRcell3D_atac <- function(inpConf, inpMeta,
                        dr3d_base,
-                       inp1, inpsub1, inpsub2,
+                       inp1, inpsub1, inpsub2, inpsubmode,
                        inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt, inplab) {
   
   if (is.null(inpsub1)) inpsub1 <- inpConf$UI[1]
@@ -134,13 +134,13 @@ scDRcell3D_atac <- function(inpConf, inpMeta,
   
   p <- plotly::plot_ly()
   
-  if (bgCells) {
+  if (bgCells && inpsubmode == "Grey out") {
     p <- p %>%
       plotly::add_trace(
         data = ggData2,
         x = ~X, y = ~Y, z = ~Z,
         type = "scatter3d", mode = "markers",
-        marker = list(size = inpsiz, color = "snow2"),
+        marker = list(size = inpsiz, color = "#EEE9E9"),
         text = ~text,
         hovertemplate = hovertemplate,
         showlegend = FALSE
@@ -201,7 +201,7 @@ scDRcell3D_atac <- function(inpConf, inpMeta,
 # Plot peak accessibility on dimred 3D
 scDRpeak3D <- function(inpConf, inpMeta,
                        dr3d_base,
-                       inp1, inpsub1, inpsub2,
+                       inp1, inpsub1, inpsub2, inpsubmode,
                        inpH5, inpGene,
                        inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt) {
   
@@ -251,13 +251,13 @@ scDRpeak3D <- function(inpConf, inpMeta,
   
   p <- plotly::plot_ly()
   
-  if (bgCells) {
+  if (bgCells && inpsubmode == "Grey out") {
     p <- p %>%
       plotly::add_trace(
         data = ggData2,
         x = ~X, y = ~Y, z = ~Z,
         type = "scatter3d", mode = "markers",
-        marker = list(size = inpsiz, color = "snow2"),
+        marker = list(size = inpsiz, color = "#EEE9E9"),
         text = ~text,
         hovertemplate = hovertemplate,
         showlegend = FALSE
@@ -348,6 +348,7 @@ cellinfo3D_peakaccess3D_ui <- function(id, sc1conf_atac, sc1def_atac) {
             selected = sc1def_atac$grp1
           ),
           uiOutput(ns("sc1a1sub1_ui")),
+          radioButtons(ns("sc1a1subMode"), "Unselected cells:", choices = c("Grey out", "Hide"), selected = "Grey out", inline = TRUE),
           actionButton(ns("sc1a1sub1all"), "Select all groups", class = "btn btn-primary"),
           actionButton(ns("sc1a1sub1non"), "Deselect all groups", class = "btn btn-primary")
         )
@@ -555,6 +556,7 @@ cellinfo3D_peakaccess3D_server <- function(id, sc1conf_atac, sc1meta_atac, sc1ge
         inp1    = input$sc1a1inp1,
         inpsub1 = input$sc1a1sub1,
         inpsub2 = input$sc1a1sub2,
+        inpsubmode = input$sc1a1subMode,
         inpsiz  = input$sc1a1siz,
         inpcol  = input$sc1a1col1,
         inpord  = input$sc1a1ord1,
@@ -573,6 +575,7 @@ cellinfo3D_peakaccess3D_server <- function(id, sc1conf_atac, sc1meta_atac, sc1ge
         inp1    = input$sc1a1inp2,
         inpsub1 = input$sc1a1sub1,
         inpsub2 = input$sc1a1sub2,
+        inpsubmode = input$sc1a1subMode,
         inpH5   = file.path(dir_inputs,"ATAC","sc1gexpr.h5"),
         inpGene = sc1gene_atac,
         inpsiz  = input$sc1a1siz,

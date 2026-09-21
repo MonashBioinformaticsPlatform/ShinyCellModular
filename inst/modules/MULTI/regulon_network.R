@@ -99,25 +99,27 @@ regulon_network_server <- function(id, sc1conf, sc1def, sc1meta, sc1gene, inpH5,
 
     # regulon table is independent of prepShinyCellModular — dropped directly
     # into dir_inputs (regulon/), not written by prep. small and static for
-    # the session, so read once here and never re-read inside a reactive
-    regulon_path <- file.path(dir_inputs, "TF_regulation.rds")
-    if (!file.exists(regulon_path)) {
-      stop(
-        "TF_regulation.rds not found in dir_inputs — place the regulon table (columns: group, item, regulation) there first",
-        call. = FALSE
+    # the session, so read once here and never re-read inside a reactive.
+    # Missing file must NOT crash the whole app — just disable this tab's
+    # outputs and show a message, so stop() is replaced with a flag checked
+    # inside each render/reactive below.
+   regulon_path <- file.path(dir_inputs, "regulon", "TF_regulation.rds")
+   regulon_ok    <- file.exists(regulon_path)
+    TF_regulation <- if (regulon_ok) readRDS(regulon_path) else NULL
+
+    if (regulon_ok) {
+      updateSelectizeInput(
+        session,
+        inputId  = "inpTF",
+        choices  = sort(unique(TF_regulation$group)),
+        selected = sort(unique(TF_regulation$group))[1],
+        server   = TRUE
       )
     }
-    TF_regulation <- readRDS(regulon_path)
-
-    updateSelectizeInput(
-      session,
-      inputId  = "inpTF",
-      choices  = sort(unique(TF_regulation$group)),
-      selected = sort(unique(TF_regulation$group))[1],
-      server   = TRUE
-    )
 
     make_plot <- function() {
+      validate(need(regulon_ok,
+        "TF_regulation.rds not found in dir_inputs — place the regulon table (columns: group, item, regulation) there first"))
       req(input$inpTF)
       g <- sc_regulon_build_graph(TF_regulation, input$inpTF)
       sc_regulon_plot(
@@ -154,6 +156,8 @@ regulon_network_server <- function(id, sc1conf, sc1def, sc1meta, sc1gene, inpH5,
     )
 
     tbl_data <- reactive({
+      validate(need(regulon_ok,
+        "TF_regulation.rds not found in dir_inputs — place the regulon table (columns: group, item, regulation) there first"))
       req(input$inpTF)
       TF_regulation[TF_regulation$group %in% input$inpTF, ]
     })

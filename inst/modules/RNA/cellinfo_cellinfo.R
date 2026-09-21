@@ -5,7 +5,7 @@
 ########################################## Function ########################################################
 
 # Plot cell information on dimred 
-scDRcell <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2, 
+scDRcell <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2, inpsubmode, 
                      inpsiz, inpcol, inpord, inpfsz, inpasp, inptxt, inplab){ 
   if(is.null(inpsub1)){inpsub1 = inpConf$UI[1]} 
   # Prepare ggData 
@@ -39,7 +39,7 @@ scDRcell <- function(inpConf, inpMeta, inpdrX, inpdrY, inp1, inpsub1, inpsub2,
   
   # Actual ggplot 
   ggOut = ggplot(ggData, aes(X, Y, color = val)) 
-  if(bgCells){ 
+  if(bgCells && inpsubmode == "Grey out"){ 
     ggOut = ggOut + 
       geom_point(data = ggData2, color = "snow2", size = inpsiz, shape = 16) 
   } 
@@ -103,6 +103,7 @@ scDRcell_ui <- function(id, sc1conf, sc1def) {
                       choices = sc1conf[grp == TRUE]$UI, 
                       selected = sc1def$grp1), 
           uiOutput(ns("sc1a2sub1.ui")), 
+          radioButtons(ns("sc1a2subMode"), "Unselected cells:", choices = c("Grey out", "Hide"), selected = "Grey out", inline = TRUE),
           actionButton(ns("sc1a2sub1all"), "Select all groups", class = "btn btn-primary"), 
           actionButton(ns("sc1a2sub1non"), "Deselect all groups", class = "btn btn-primary") 
         ) 
@@ -268,7 +269,7 @@ scDRcell_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
     }) 
     output$sc1a2oup1 <- renderPlot({ 
       scDRcell(sc1conf, sc1meta, input$sc1a2drX, input$sc1a2drY, input$sc1a2inp1,  
-               input$sc1a2sub1, input$sc1a2sub2, 
+               input$sc1a2sub1, input$sc1a2sub2, input$sc1a2subMode, 
                input$sc1a2siz, input$sc1a2col1, input$sc1a2ord1, 
                input$sc1a2fsz, input$sc1a2asp, input$sc1a2txt, input$sc1a2lab1) 
     }) 
@@ -281,7 +282,7 @@ scDRcell_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
       content = function(file) { ggsave( 
         file, device = "pdf", height = input$sc1a2oup1.h, width = input$sc1a2oup1.w, useDingbats = FALSE, 
         plot = scDRcell(sc1conf, sc1meta, input$sc1a2drX, input$sc1a2drY, input$sc1a2inp1,   
-                        input$sc1a2sub1, input$sc1a2sub2, 
+                        input$sc1a2sub1, input$sc1a2sub2, input$sc1a2subMode, 
                         input$sc1a2siz, input$sc1a2col1, input$sc1a2ord1,  
                         input$sc1a2fsz, input$sc1a2asp, input$sc1a2txt, input$sc1a2lab1) ) 
       }) 
@@ -291,14 +292,14 @@ scDRcell_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
       content = function(file) { ggsave( 
         file, device = "png", height = input$sc1a2oup1.h, width = input$sc1a2oup1.w, 
         plot = scDRcell(sc1conf, sc1meta, input$sc1a2drX, input$sc1a2drY, input$sc1a2inp1,   
-                        input$sc1a2sub1, input$sc1a2sub2, 
+                        input$sc1a2sub1, input$sc1a2sub2, input$sc1a2subMode, 
                         input$sc1a2siz, input$sc1a2col1, input$sc1a2ord1,  
                         input$sc1a2fsz, input$sc1a2asp, input$sc1a2txt, input$sc1a2lab1) ) 
       }) 
     
     output$sc1a2oup2 <- renderPlot({ 
       scDRcell(sc1conf, sc1meta, input$sc1a2drX, input$sc1a2drY, input$sc1a2inp2,  
-               input$sc1a2sub1, input$sc1a2sub2, 
+               input$sc1a2sub1, input$sc1a2sub2, input$sc1a2subMode, 
                input$sc1a2siz, input$sc1a2col2, input$sc1a2ord2, 
                input$sc1a2fsz, input$sc1a2asp, input$sc1a2txt, input$sc1a2lab2) 
     }) 
@@ -311,7 +312,7 @@ scDRcell_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
       content = function(file) { ggsave( 
         file, device = "pdf", height = input$sc1a2oup2.h, width = input$sc1a2oup2.w, useDingbats = FALSE, 
         plot = scDRcell(sc1conf, sc1meta, input$sc1a2drX, input$sc1a2drY, input$sc1a2inp2,   
-                        input$sc1a2sub1, input$sc1a2sub2, 
+                        input$sc1a2sub1, input$sc1a2sub2, input$sc1a2subMode, 
                         input$sc1a2siz, input$sc1a2col2, input$sc1a2ord2,  
                         input$sc1a2fsz, input$sc1a2asp, input$sc1a2txt, input$sc1a2lab2) ) 
       }) 
@@ -321,7 +322,7 @@ scDRcell_server <- function(id, sc1conf, sc1meta, sc1gene, sc1def, dir_inputs) {
       content = function(file) { ggsave( 
         file, device = "png", height = input$sc1a2oup2.h, width = input$sc1a2oup2.w, 
         plot = scDRcell(sc1conf, sc1meta, input$sc1a2drX, input$sc1a2drY, input$sc1a2inp2,   
-                        input$sc1a2sub1, input$sc1a2sub2, 
+                        input$sc1a2sub1, input$sc1a2sub2, input$sc1a2subMode, 
                         input$sc1a2siz, input$sc1a2col2, input$sc1a2ord2,  
                         input$sc1a2fsz, input$sc1a2asp, input$sc1a2txt, input$sc1a2lab2) ) 
       }) 
